@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ren — your health coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:        #14152b;   /* dusk indigo, deepest */
+    --surface:   #1d1f3a;   /* panels */
+    --surface-2: #262a4c;   /* raised */
+    --line:      #33375e;
+    --ink:       #eef0ff;   /* primary text */
+    --ink-soft:  #b9bce0;   /* secondary text */
+    --ink-mute:  #8488b5;   /* muted */
+    --coach:     #21243f;   /* coach bubble */
+    --user:      #2e335f;   /* user bubble */
+    --amber:     #f4b860;   /* the single warm accent */
+    --amber-ink: #2a1d05;
+    --focus:     #ffd591;
+    --radius:    16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #20224a 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #1a1c3a 0%, transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    max-width: 760px;
+    margin: 0 auto;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 0 16px;
+  }
+
+  /* Header ---------------------------------------------------------- */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 4px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand h1 {
+    font-family: "Spectral", Georgia, serif;
+    font-weight: 600;
+    font-size: 26px;
+    margin: 0;
+    letter-spacing: .2px;
+  }
+  .brand .tag {
+    font-size: 13px;
+    color: var(--ink-mute);
+  }
+
+  /* Day dial — the signature element -------------------------------- */
+  .dial {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(180deg, rgba(244,184,96,.16), rgba(244,184,96,.06));
+    border: 1px solid rgba(244,184,96,.45);
+    border-radius: 999px;
+    padding: 6px 8px 6px 16px;
+    box-shadow: 0 6px 20px -10px rgba(244,184,96,.5);
+  }
+  .dial .label {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .dial .label .big {
+    font-family: "Spectral", serif;
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--amber);
+  }
+  .dial .label .small {
+    font-size: 11px;
+    color: var(--ink-mute);
+    letter-spacing: .3px;
+  }
+  .dial .controls { display: flex; gap: 6px; }
+  .dial button {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(244,184,96,.5);
+    background: var(--surface-2);
+    color: var(--amber);
+    font-size: 20px; line-height: 1;
+    cursor: pointer;
+    transition: transform .12s ease, background .12s ease;
+  }
+  .dial button:hover { background: #313663; }
+  .dial button:active { transform: scale(.92); }
+
+  /* Chat thread ----------------------------------------------------- */
+  .thread {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .row { display: flex; }
+  .row.user { justify-content: flex-end; }
+  .bubble {
+    max-width: 78%;
+    padding: 13px 16px;
+    border-radius: var(--radius);
+    font-size: 15px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+  .row.coach .bubble {
+    background: var(--coach);
+    border: 1px solid var(--line);
+    border-top-left-radius: 5px;
+  }
+  .row.user .bubble {
+    background: var(--user);
+    border-top-right-radius: 5px;
+  }
+  .who {
+    font-family: "Spectral", serif;
+    font-size: 12px;
+    color: var(--ink-mute);
+    margin: 0 0 5px;
+    letter-spacing: .4px;
+  }
+  .sources {
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--line);
+    font-size: 12px;
+    color: var(--amber);
+  }
+  .sources b { color: var(--ink-soft); font-weight: 500; }
+
+  /* Empty state ----------------------------------------------------- */
+  .empty {
+    margin: auto;
+    text-align: center;
+    color: var(--ink-soft);
+    max-width: 460px;
+  }
+  .empty .moon {
+    font-size: 40px;
+    margin-bottom: 8px;
+  }
+  .empty h2 {
+    font-family: "Spectral", serif;
+    font-weight: 500;
+    font-size: 22px;
+    color: var(--ink);
+    margin: 6px 0;
+  }
+  .empty p { font-size: 14px; margin: 0 0 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .chip {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    border-radius: 999px;
+    padding: 9px 15px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color .12s ease, color .12s ease;
+  }
+  .chip:hover { border-color: rgba(244,184,96,.6); color: var(--ink); }
+
+  /* Typing indicator ------------------------------------------------ */
+  .typing { display: flex; gap: 5px; align-items: center; padding: 4px 2px; }
+  .typing span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--ink-mute);
+    animation: blink 1.2s infinite ease-in-out;
+  }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,80%,100% { opacity:.25 } 40% { opacity:1 } }
+
+  /* Composer -------------------------------------------------------- */
+  .composer {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    padding: 14px 4px 20px;
+    border-top: 1px solid var(--line);
+  }
+  .composer textarea {
+    flex: 1;
+    resize: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.45;
+    max-height: 160px;
+  }
+  .composer textarea::placeholder { color: var(--ink-mute); }
+  .composer button {
+    border: none;
+    background: var(--amber);
+    color: var(--amber-ink);
+    font-weight: 600;
+    border-radius: 14px;
+    padding: 12px 20px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: filter .12s ease, transform .12s ease;
+  }
+  .composer button:hover { filter: brightness(1.06); }
+  .composer button:active { transform: translateY(1px); }
+  .composer button:disabled { opacity: .5; cursor: default; }
+
+  /* Accessibility --------------------------------------------------- */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+  @media (max-width: 560px) {
+    .brand .tag { display: none; }
+    .bubble { max-width: 88%; }
+    .dial { padding-left: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>Ren</h1>
+      <span class="tag">your health coach</span>
+    </div>
+    <div class="dial" role="group" aria-label="Protocol day selector">
+      <div class="label">
+        <span class="big" id="dayBig">Day 1</span>
+        <span class="small">of 14</span>
+      </div>
+      <div class="controls">
+        <button id="dayMinus" aria-label="Previous day" title="Earlier day">−</button>
+        <button id="dayPlus" aria-label="Next day" title="Later day">+</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="thread" id="thread" aria-live="polite">
+    <div class="empty" id="empty">
+      <div class="moon" aria-hidden="true">🌙</div>
+      <h2>Let's settle your sleep and energy.</h2>
+      <p>I'm Ren. Tell me a little about you, do a daily check-in, or ask about your protocol.</p>
+      <div class="chips">
+        <button class="chip" data-send="I'm Maya, 29, I want better afternoon energy and I usually sleep about 6 hours.">Onboard me</button>
+        <button class="chip" data-send="Ready for my check-in">Do today's check-in</button>
+        <button class="chip" data-send="Can I drink coffee at 4pm?">Ask about the protocol</button>
+      </div>
+    </div>
+  </div>
+
+  <form class="composer" id="composer">
+    <textarea id="input" rows="1" placeholder="Message Ren…  (Enter to send, Shift+Enter for a new line)" aria-label="Message Ren"></textarea>
+    <button type="submit" id="send">Send</button>
+  </form>
+</div>
+
+<script>
+  // One session id per page load so memory persists across messages.
+  const SESSION = "web-" + Math.random().toString(36).slice(2, 10);
+  const MAX_DAY = 14;
+  let day = 1;
+  let busy = false;
+
+  const thread   = document.getElementById("thread");
+  const empty    = document.getElementById("empty");
+  const input    = document.getElementById("input");
+  const composer = document.getElementById("composer");
+  const sendBtn  = document.getElementById("send");
+  const dayBig   = document.getElementById("dayBig");
+
+  function setDay(n) {
+    day = Math.max(1, Math.min(MAX_DAY, n));
+    dayBig.textContent = "Day " + day;
+  }
+  document.getElementById("dayMinus").onclick = () => setDay(day - 1);
+  document.getElementById("dayPlus").onclick  = () => setDay(day + 1);
+
+  function clearEmpty() {
+    if (empty && empty.parentNode) empty.remove();
+  }
+
+  function addBubble(who, text, sources) {
+    clearEmpty();
+    const row = document.createElement("div");
+    row.className = "row " + (who === "user" ? "user" : "coach");
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    const label = document.createElement("p");
+    label.className = "who";
+    label.textContent = who === "user" ? "You" : "Ren";
+    bubble.appendChild(label);
+    const body = document.createElement("div");
+    body.textContent = text;
+    bubble.appendChild(body);
+    if (sources && sources.length) {
+      const s = document.createElement("div");
+      s.className = "sources";
+      s.innerHTML = "<b>Grounded in:</b> " + sources.map(escapeHtml).join(" · ");
+      bubble.appendChild(s);
+    }
+    row.appendChild(bubble);
+    thread.appendChild(row);
+    thread.scrollTop = thread.scrollHeight;
+    return row;
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => (
+      {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]
+    ));
+  }
+
+  function showTyping() {
+    clearEmpty();
+    const row = document.createElement("div");
+    row.className = "row coach";
+    row.id = "typingRow";
+    row.innerHTML = '<div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
+    thread.appendChild(row);
+    thread.scrollTop = thread.scrollHeight;
+  }
+  function hideTyping() {
+    const t = document.getElementById("typingRow");
+    if (t) t.remove();
+  }
+
+  async function send(text) {
+    if (busy || !text.trim()) return;
+    busy = true; sendBtn.disabled = true;
+    addBubble("user", text);
+    input.value = ""; autosize();
+    showTyping();
+    try {
+      const res = await fetch("/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: text, session: SESSION, day }),
+      });
+      const data = await res.json();
+      hideTyping();
+      if (data.error) {
+        addBubble("coach", "Something went wrong: " + data.error);
+      } else {
+        addBubble("coach", data.reply, data.sources);
+        if (typeof data.protocol_day === "number") setDay(data.protocol_day);
+      }
+    } catch (err) {
+      hideTyping();
+      addBubble("coach", "I couldn't reach the server. Please try again.");
+    } finally {
+      busy = false; sendBtn.disabled = false; input.focus();
+    }
+  }
+
+  // Composer behaviour
+  function autosize() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 160) + "px";
+  }
+  input.addEventListener("input", autosize);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      send(input.value);
+    }
+  });
+  composer.addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
+
+  document.querySelectorAll(".chip").forEach(chip => {
+    chip.addEventListener("click", () => send(chip.dataset.send));
+  });
+
+  setDay(1);
+  input.focus();
+</script>
+</body>
+</html>

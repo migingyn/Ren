@@ -76,6 +76,23 @@ class Agent:
             intent = "smalltalk"
             reply = self._do_smalltalk(session, query)
 
+        return self._finalize(session, reply)
+
+    def onboard(self, text: str, session_id: str | None = None) -> AgentReply:
+        """Force onboarding, bypassing the router (for the /onboard endpoint)."""
+        session = memory.store.get_or_create(session_id)
+        session.add_turn("user", text)
+        reply = self._do_onboarding(session, text, day=None)
+        return self._finalize(session, reply)
+
+    def ask(self, question: str, session_id: str | None = None) -> AgentReply:
+        """Force grounded protocol Q&A (for the /ask endpoint)."""
+        session = memory.store.get_or_create(session_id)
+        session.add_turn("user", question)
+        reply = self._do_protocol_qa(session, question)
+        return self._finalize(session, reply)
+
+    def _finalize(self, session: Session, reply: AgentReply) -> AgentReply:
         session.add_turn("assistant", reply.reply)
         memory.store.save(session)
         return reply
