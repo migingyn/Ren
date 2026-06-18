@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: ren-health-coach
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      # Set this in the Render dashboard; never commit a real key.
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: GROQ_FAST_MODEL
+        value: llama-3.1-8b-instant
+      - key: PROTOCOL_DOC
+        value: data/protocol.md
+      - key: PYTHON_VERSION
+        value: 3.11.9
